@@ -5,10 +5,14 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Badge } from "@/components/ui/Badge";
 import { formatarBytes } from "@/lib/utils/format";
+import { useConfirm } from "@/components/ui/ConfirmProvider";
+import { useToast } from "@/components/ui/ToastProvider";
 import type { Photo } from "@/lib/types/database.types";
 
 export function PhotoGridAdmin({ fotos }: { fotos: Photo[] }) {
   const router = useRouter();
+  const confirmar = useConfirm();
+  const toast = useToast();
   const [previews, setPreviews] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -23,8 +27,10 @@ export function PhotoGridAdmin({ fotos }: { fotos: Photo[] }) {
   }, [fotos.map((f) => f.id).join(",")]);
 
   async function remover(foto: Photo) {
-    if (!confirm(`Remover "${foto.nome_arquivo}"?`)) return;
+    const ok = await confirmar({ mensagem: `Remover "${foto.nome_arquivo}"?`, textoConfirmar: "Remover", perigo: true });
+    if (!ok) return;
     await fetch(`/api/photos/${foto.id}`, { method: "DELETE" });
+    toast("Foto removida.", "sucesso");
     router.refresh();
   }
 

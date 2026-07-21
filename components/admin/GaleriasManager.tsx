@@ -9,20 +9,32 @@ import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { GalleryForm } from "@/components/admin/GalleryForm";
 import { formatarData, estaExpirada } from "@/lib/utils/format";
+import { useConfirm } from "@/components/ui/ConfirmProvider";
+import { useToast } from "@/components/ui/ToastProvider";
+import { IconPlus } from "@/components/ui/icons";
 import type { Client, Gallery } from "@/lib/types/database.types";
 
 export function GaleriasManager({ galeriasIniciais, clientes }: { galeriasIniciais: Gallery[]; clientes: Client[] }) {
   const router = useRouter();
+  const confirmar = useConfirm();
+  const toast = useToast();
   const [modalAberto, setModalAberto] = useState(false);
 
   function onSalvo() {
     setModalAberto(false);
+    toast("Galeria salva.", "sucesso");
     router.refresh();
   }
 
   async function remover(galeria: Gallery) {
-    if (!confirm(`Excluir a galeria "${galeria.titulo}"? Todas as fotos serão apagadas permanentemente.`)) return;
+    const ok = await confirmar({
+      mensagem: `Excluir a galeria "${galeria.titulo}"? Todas as fotos serão apagadas permanentemente.`,
+      textoConfirmar: "Excluir",
+      perigo: true,
+    });
+    if (!ok) return;
     await fetch(`/api/galleries/${galeria.id}`, { method: "DELETE" });
+    toast("Galeria excluída.", "sucesso");
     router.refresh();
   }
 
@@ -34,7 +46,7 @@ export function GaleriasManager({ galeriasIniciais, clientes }: { galeriasInicia
           <p className="mt-1 text-sm text-ink-500">Eventos e ensaios entregues aos clientes.</p>
         </div>
         <Button variante="accent" onClick={() => setModalAberto(true)}>
-          + Nova galeria
+          <IconPlus /> Nova galeria
         </Button>
       </div>
 

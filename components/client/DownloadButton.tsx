@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/ToastProvider";
+import { IconDownload } from "@/components/ui/icons";
 
 export function DownloadButton({
   photoId,
@@ -14,6 +16,7 @@ export function DownloadButton({
   jaBaixado: boolean;
   onBaixado: (photoId: string) => void;
 }) {
+  const toast = useToast();
   const [carregando, setCarregando] = useState(false);
 
   async function baixar() {
@@ -26,7 +29,7 @@ export function DownloadButton({
       });
       const dados = await resposta.json();
       if (!resposta.ok) {
-        alert(dados.erro ?? "Falha ao gerar link de download.");
+        toast(dados.erro ?? "Falha ao gerar link de download.", "erro");
         return;
       }
       window.location.href = dados.url;
@@ -38,7 +41,7 @@ export function DownloadButton({
 
   return (
     <Button variante={jaBaixado ? "outline" : "accent"} onClick={baixar} carregando={carregando} className="text-xs">
-      {jaBaixado ? "✓ " : ""}Baixar {tipo.toUpperCase()}
+      {jaBaixado ? "✓" : <IconDownload className="h-3.5 w-3.5" />} {tipo.toUpperCase()}
     </Button>
   );
 }

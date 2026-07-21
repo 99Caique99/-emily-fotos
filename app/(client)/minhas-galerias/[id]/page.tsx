@@ -33,10 +33,11 @@ export default async function GaleriaClientePage({ params }: { params: Promise<{
   return (
     <GalleryPasswordGate galleryId={id} exigido={!!galeria.senha_extra_hash}>
       <div className="space-y-6">
-        <div>
-          <h1 className="font-display text-3xl text-ink-900">{galeria.titulo}</h1>
-          <p className="mt-1 text-sm text-ink-500">{formatarData(galeria.data_evento)}</p>
-          {galeria.descricao && <p className="mt-2 max-w-2xl text-sm text-ink-600">{galeria.descricao}</p>}
+        <div className="animate-fade-in-up border-b border-ink-100 pb-6">
+          <span className="inline-block h-1 w-10 rounded-full bg-accent-400" />
+          <h1 className="mt-3 font-display text-3xl text-ink-900 sm:text-4xl md:text-5xl">{galeria.titulo}</h1>
+          <p className="mt-2 text-sm text-ink-500">{formatarData(galeria.data_evento)}</p>
+          {galeria.descricao && <p className="mt-3 max-w-2xl text-sm text-ink-600">{galeria.descricao}</p>}
         </div>
 
         <PhotoGridClient fotos={fotos ?? []} downloadedIdsIniciais={downloadedIds} galeriaTitulo={galeria.titulo} />

@@ -7,6 +7,9 @@ import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { formatarData } from "@/lib/utils/format";
+import { useConfirm } from "@/components/ui/ConfirmProvider";
+import { useToast } from "@/components/ui/ToastProvider";
+import { IconPlus } from "@/components/ui/icons";
 import type { AdminInfo } from "@/lib/services/admin-management.service";
 import type { Client } from "@/lib/types/database.types";
 
@@ -20,17 +23,25 @@ export function AdministradoresManager({
   usuarioAtualId: string;
 }) {
   const router = useRouter();
+  const confirmar = useConfirm();
+  const toast = useToast();
   const [modalConvite, setModalConvite] = useState(false);
   const [modalPromover, setModalPromover] = useState(false);
   const [senhaGerada, setSenhaGerada] = useState<{ email: string; senha: string } | null>(null);
 
   async function remover(admin: AdminInfo) {
-    if (!confirm(`Remover o acesso de administrador de "${admin.nome}"? A conta de login dele será excluída.`)) return;
+    const ok = await confirmar({
+      mensagem: `Remover o acesso de administrador de "${admin.nome}"? A conta de login dele será excluída.`,
+      textoConfirmar: "Remover",
+      perigo: true,
+    });
+    if (!ok) return;
     const resposta = await fetch(`/api/admins/${admin.id}`, { method: "DELETE" });
     if (!resposta.ok) {
-      alert((await resposta.json()).erro ?? "Falha ao remover.");
+      toast((await resposta.json()).erro ?? "Falha ao remover.", "erro");
       return;
     }
+    toast("Administrador removido.", "sucesso");
     router.refresh();
   }
 
@@ -48,7 +59,7 @@ export function AdministradoresManager({
             </Button>
           )}
           <Button variante="accent" onClick={() => setModalConvite(true)}>
-            + Convidar admin
+            <IconPlus /> Convidar admin
           </Button>
         </div>
       </div>
@@ -106,6 +117,7 @@ export function AdministradoresManager({
           clientes={clientesComLogin}
           onSalvo={() => {
             setModalPromover(false);
+            toast("Cliente promovido a administrador.", "sucesso");
             router.refresh();
           }}
           onCancelar={() => setModalPromover(false)}

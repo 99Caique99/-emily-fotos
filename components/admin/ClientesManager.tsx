@@ -7,10 +7,15 @@ import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ClientForm } from "@/components/admin/ClientForm";
 import { formatarData } from "@/lib/utils/format";
+import { useConfirm } from "@/components/ui/ConfirmProvider";
+import { useToast } from "@/components/ui/ToastProvider";
+import { IconPlus } from "@/components/ui/icons";
 import type { Client } from "@/lib/types/database.types";
 
 export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client[] }) {
   const router = useRouter();
+  const confirmar = useConfirm();
+  const toast = useToast();
   const [modalAberto, setModalAberto] = useState(false);
   const [clienteEmEdicao, setClienteEmEdicao] = useState<Client | undefined>(undefined);
   const [senhaGerada, setSenhaGerada] = useState<{ email: string; senha: string } | null>(null);
@@ -31,22 +36,34 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
     if (info?.senhaProvisoria) {
       setCopiado(false);
       setSenhaGerada({ email: info.email, senha: info.senhaProvisoria });
+    } else {
+      toast("Cliente atualizado.", "sucesso");
     }
     router.refresh();
   }
 
   async function remover(cliente: Client) {
-    if (!confirm(`Remover o cliente "${cliente.nome}"? Isso também apaga o login dele.`)) return;
+    const ok = await confirmar({
+      mensagem: `Remover o cliente "${cliente.nome}"? Isso também apaga o login dele.`,
+      textoConfirmar: "Remover",
+      perigo: true,
+    });
+    if (!ok) return;
     await fetch(`/api/clients/${cliente.id}`, { method: "DELETE" });
+    toast("Cliente removido.", "sucesso");
     router.refresh();
   }
 
   async function reenviarCredenciais(cliente: Client) {
-    if (!confirm(`Gerar uma nova senha provisória para "${cliente.nome}"? A senha antiga deixa de funcionar.`)) return;
+    const ok = await confirmar({
+      mensagem: `Gerar uma nova senha provisória para "${cliente.nome}"? A senha antiga deixa de funcionar.`,
+      textoConfirmar: "Gerar nova senha",
+    });
+    if (!ok) return;
     const resposta = await fetch(`/api/clients/${cliente.id}/reset-password`, { method: "POST" });
     const dados = await resposta.json();
     if (!resposta.ok) {
-      alert(dados.erro ?? "Falha ao gerar nova senha.");
+      toast(dados.erro ?? "Falha ao gerar nova senha.", "erro");
       return;
     }
     setCopiado(false);
@@ -68,7 +85,7 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
           <p className="mt-1 text-sm text-ink-500">Cadastre e gerencie os clientes com acesso às galerias.</p>
         </div>
         <Button variante="accent" onClick={abrirCriacao}>
-          + Novo cliente
+          <IconPlus /> Novo cliente
         </Button>
       </div>
 

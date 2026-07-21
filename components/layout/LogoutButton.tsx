@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { IconLogOut } from "@/components/ui/icons";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -17,7 +18,7 @@ export function LogoutButton() {
 
   return (
     <Button variante="ghost" onClick={sair} carregando={saindo} className="text-sm">
-      Sair
+      <IconLogOut /> Sair
     </Button>
   );
 }

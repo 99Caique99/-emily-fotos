@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { baixarTudoComoZip } from "@/lib/utils/zip-download";
 import { formatarBytes } from "@/lib/utils/format";
+import { useToast } from "@/components/ui/ToastProvider";
+import { IconDownload } from "@/components/ui/icons";
 import type { Photo } from "@/lib/types/database.types";
 
 /** Agrupa as linhas de photos pelo nome-base (sem extensão): uma "foto"
@@ -27,6 +29,7 @@ function agruparPorNomeBase(fotos: Photo[]) {
 }
 
 export function PhotoGridClient({ fotos, downloadedIdsIniciais, galeriaTitulo }: { fotos: Photo[]; downloadedIdsIniciais: string[]; galeriaTitulo: string }) {
+  const toast = useToast();
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [baixados, setBaixados] = useState<Set<string>>(new Set(downloadedIdsIniciais));
   const [lightboxAberto, setLightboxAberto] = useState(false);
@@ -67,8 +70,9 @@ export function PhotoGridClient({ fotos, downloadedIdsIniciais, galeriaTitulo }:
       );
 
       await baixarTudoComoZip(arquivos, `${galeriaTitulo}.zip`, (atual, total) => setProgressoZip({ atual, total }));
+      toast("ZIP pronto para download!", "sucesso");
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Falha ao gerar o ZIP.");
+      toast(e instanceof Error ? e.message : "Falha ao gerar o ZIP.", "erro");
     } finally {
       setProgressoZip(null);
     }
@@ -83,7 +87,13 @@ export function PhotoGridClient({ fotos, downloadedIdsIniciais, galeriaTitulo }:
           {fotos.length} arquivo{fotos.length === 1 ? "" : "s"} · {baixados.size} já baixado{baixados.size === 1 ? "" : "s"}
         </p>
         <Button variante="primary" onClick={baixarTudo} disabled={!!progressoZip}>
-          {progressoZip ? `Preparando ZIP (${progressoZip.atual}/${progressoZip.total})…` : "Baixar tudo em ZIP"}
+          {progressoZip ? (
+            `Preparando ZIP (${progressoZip.atual}/${progressoZip.total})…`
+          ) : (
+            <>
+              <IconDownload /> Baixar tudo em ZIP
+            </>
+          )}
         </Button>
       </div>
 

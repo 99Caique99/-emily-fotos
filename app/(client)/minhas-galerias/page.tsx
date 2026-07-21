@@ -21,9 +21,10 @@ export default async function MinhasGaleriasPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-3xl text-ink-900">Minhas galerias</h1>
-        <p className="mt-1 text-sm text-ink-500">Suas fotos, prontas para visualizar e baixar.</p>
+      <div className="animate-fade-in-up">
+        <span className="inline-block h-1 w-10 rounded-full bg-accent-400" />
+        <h1 className="mt-3 font-display text-3xl text-ink-900 sm:text-4xl">Minhas galerias</h1>
+        <p className="mt-2 text-sm text-ink-500">Suas fotos, prontas para visualizar e baixar.</p>
       </div>
 
       {!galerias || galerias.length === 0 ? (

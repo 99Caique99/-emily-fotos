@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { PageTransition } from "@/components/layout/PageTransition";
+import { Providers } from "@/components/layout/Providers";
 import "./globals.css";
 
 const fontDisplay = Cormorant_Garamond({
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${fontDisplay.variable} ${fontSans.variable}`}>
       <body className="font-sans">
-        <PageTransition>{children}</PageTransition>
+        <Providers>
+          <PageTransition>{children}</PageTransition>
+        </Providers>
       </body>
     </html>
   );
