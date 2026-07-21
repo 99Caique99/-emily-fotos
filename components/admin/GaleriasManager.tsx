@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { Badge } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { GalleryForm } from "@/components/admin/GalleryForm";
+import { formatarData, estaExpirada } from "@/lib/utils/format";
+import type { Client, Gallery } from "@/lib/types/database.types";
+
+export function GaleriasManager({ galeriasIniciais, clientes }: { galeriasIniciais: Gallery[]; clientes: Client[] }) {
+  const router = useRouter();
+  const [modalAberto, setModalAberto] = useState(false);
+
+  function onSalvo() {
+    setModalAberto(false);
+    router.refresh();
+  }
+
+  async function remover(galeria: Gallery) {
+    if (!confirm(`Excluir a galeria "${galeria.titulo}"? Todas as fotos serão apagadas permanentemente.`)) return;
+    await fetch(`/api/galleries/${galeria.id}`, { method: "DELETE" });
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl text-ink-900">Galerias</h1>
+          <p className="mt-1 text-sm text-ink-500">Eventos e ensaios entregues aos clientes.</p>
+        </div>
+        <Button variante="accent" onClick={() => setModalAberto(true)}>
+          + Nova galeria
+        </Button>
+      </div>
+
+      {galeriasIniciais.length === 0 ? (
+        <EmptyState titulo="Nenhuma galeria criada" descricao="Crie a primeira galeria e vincule aos clientes." />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {galeriasIniciais.map((galeria) => {
+            const expirada = estaExpirada(galeria.expira_em);
+            return (
+              <div key={galeria.id} className="card flex flex-col gap-3 p-5">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-display text-xl text-ink-900">{galeria.titulo}</h3>
+                  {expirada && <Badge tom="perigo">Expirada</Badge>}
+                  {galeria.senha_extra_hash && <Badge tom="neutro">🔒</Badge>}
+                </div>
+                <p className="text-sm text-ink-500">{formatarData(galeria.data_evento)}</p>
+                <div className="mt-auto flex justify-between gap-2 pt-2">
+                  <Link href={`/admin/galerias/${galeria.id}`} className="btn-outline text-xs">
+                    Gerenciar fotos
+                  </Link>
+                  <button className="text-xs text-red-600 hover:underline" onClick={() => remover(galeria)}>
+                    Excluir
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Modal aberto={modalAberto} onFechar={() => setModalAberto(false)} titulo="Nova galeria">
+        <GalleryForm clientes={clientes} onSalvo={onSalvo} onCancelar={() => setModalAberto(false)} />
+      </Modal>
+    </div>
+  );
+}
