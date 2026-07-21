@@ -52,7 +52,7 @@ export function ClientForm({ clienteExistente, onSalvo, onCancelar }: ClientForm
       <Input label="Nome" required value={nome} onChange={(e) => setNome(e.target.value)} />
       <Input label="E-mail" type="email" required disabled={!!clienteExistente} value={email} onChange={(e) => setEmail(e.target.value)} />
       <Input label="Telefone" value={telefone ?? ""} onChange={(e) => setTelefone(e.target.value)} />
-      <Input label="Evento" placeholder="Ex: Casamento João e Maria" value={evento ?? ""} onChange={(e) => setEvento(e.target.value)} />
+      <Input label="Evento" placeholder="Ex: Ensaio de família" value={evento ?? ""} onChange={(e) => setEvento(e.target.value)} />
 
       {erro && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p>}
 

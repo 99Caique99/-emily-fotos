@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-ink-50 text-ink-900 antialiased;
   }
@@ -10,30 +14,54 @@
   ::selection {
     @apply bg-accent-300/40;
   }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent-300 ring-offset-2 ring-offset-ink-50;
+  }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition-all duration-200 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
-    @apply btn bg-ink-900 text-ink-50 hover:bg-ink-800;
+    @apply btn bg-ink-900 text-ink-50 shadow-soft hover:-translate-y-0.5 hover:bg-ink-800 hover:shadow-lift;
   }
   .btn-accent {
-    @apply btn bg-accent-500 text-white hover:bg-accent-600;
+    @apply btn bg-accent-500 text-white shadow-glow-accent hover:-translate-y-0.5 hover:bg-accent-600;
   }
   .btn-ghost {
     @apply btn bg-transparent text-ink-700 hover:bg-ink-100;
   }
   .btn-outline {
-    @apply btn border border-ink-300 text-ink-800 hover:bg-ink-100;
+    @apply btn border border-ink-300 text-ink-800 hover:-translate-y-0.5 hover:border-ink-400 hover:bg-white hover:shadow-soft;
   }
 
   .input-field {
-    @apply w-full rounded-lg border border-ink-200 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-200;
+    @apply w-full rounded-lg border border-ink-200 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition-shadow duration-200 focus:border-accent-400 focus:outline-none focus:ring-2 focus:ring-accent-200;
   }
 
   .card {
-    @apply rounded-2xl border border-ink-100 bg-white shadow-sm;
+    @apply rounded-2xl border border-ink-100 bg-white shadow-soft;
+  }
+
+  .card-interactive {
+    @apply card transition-all duration-300 ease-out hover:-translate-y-1 hover:border-ink-200 hover:shadow-lift;
+  }
+
+  /* Placeholder de carregamento com brilho passando — usado nas grades de
+     fotos enquanto a signed URL da prévia ainda não voltou da API. */
+  .skeleton {
+    @apply relative overflow-hidden bg-ink-100;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full animate-shimmer bg-shimmer;
+  }
+
+  /* Blobs decorativos suaves atrás dos cards de autenticação — só efeito
+     visual, sem interferir em layout (position: absolute, pointer-events: none). */
+  .auth-blob {
+    @apply pointer-events-none absolute rounded-full blur-3xl;
   }
 }

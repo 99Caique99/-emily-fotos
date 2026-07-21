@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/ui/CountUp";
 import type { EstatisticasDashboard } from "@/lib/services/stats.service";
 
 export function StatsCards({ stats }: { stats: EstatisticasDashboard }) {
@@ -10,10 +11,16 @@ export function StatsCards({ stats }: { stats: EstatisticasDashboard }) {
 
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-      {itens.map((item) => (
-        <div key={item.rotulo} className="card p-6">
+      {itens.map((item, index) => (
+        <div
+          key={item.rotulo}
+          className="card-interactive animate-fade-in-up p-6"
+          style={{ animationDelay: `${index * 70}ms` }}
+        >
           <p className="text-xs font-medium uppercase tracking-wider text-ink-400">{item.rotulo}</p>
-          <p className="mt-2 font-display text-4xl text-ink-900">{item.valor}</p>
+          <p className="mt-2 font-display text-4xl text-ink-900">
+            <CountUp valor={item.valor} />
+          </p>
         </div>
       ))}
     </div>

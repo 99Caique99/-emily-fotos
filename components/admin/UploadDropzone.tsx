@@ -144,10 +144,20 @@ export function UploadDropzone({ galleryId }: { galleryId: string }) {
         onDragLeave={() => setArrastando(false)}
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors sm:p-12 ${
-          arrastando ? "border-accent-400 bg-accent-50" : "border-ink-200 hover:border-ink-300"
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-all duration-300 sm:p-12 ${
+          arrastando ? "scale-[1.01] border-accent-400 bg-accent-50 shadow-glow-accent" : "border-ink-200 hover:border-ink-300 hover:bg-ink-50/50"
         }`}
       >
+        <div
+          className={`mb-3 flex h-12 w-12 items-center justify-center rounded-full transition-all duration-300 ${
+            arrastando ? "scale-110 bg-accent-500 text-white" : "bg-ink-100 text-ink-500"
+          }`}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 16V4M12 4 7 9M12 4l5 5" />
+            <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+          </svg>
+        </div>
         <p className="font-display text-lg text-ink-800 sm:text-xl">Arraste as fotos aqui</p>
         <p className="mt-1 text-sm text-ink-500">ou toque para selecionar — aceita JPG e RAW (CR2, CR3, NEF, ARW, DNG...)</p>
         <input
@@ -161,20 +171,23 @@ export function UploadDropzone({ galleryId }: { galleryId: string }) {
       </div>
 
       {itens.length > 0 && (
-        <div className="card space-y-3 p-4">
+        <div className="card animate-scale-in space-y-3 p-4">
           <div className="flex items-center justify-between text-sm text-ink-600">
             <span>
               {concluidos}/{itens.length} enviados
             </span>
-            {enviando && <span className="text-ink-400">Enviando…</span>}
+            {enviando && <span className="flex items-center gap-1.5 text-ink-400">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent-500" />
+              Enviando…
+            </span>}
           </div>
           <ProgressBar percentual={(concluidos / itens.length) * 100} />
           <ul className="max-h-48 space-y-1 overflow-y-auto text-sm">
             {itens.map((item, i) => (
-              <li key={`${item.nome}-${i}`} className="flex items-center justify-between gap-2">
+              <li key={`${item.nome}-${i}`} className="flex animate-fade-in items-center justify-between gap-2 py-0.5">
                 <span className="truncate text-ink-700">{item.nome}</span>
                 <span
-                  className={
+                  className={`flex shrink-0 items-center gap-1.5 ${
                     item.status === "concluido"
                       ? "text-emerald-600"
                       : item.status === "erro"
@@ -182,9 +195,13 @@ export function UploadDropzone({ galleryId }: { galleryId: string }) {
                         : item.status === "enviando"
                           ? "text-accent-600"
                           : "text-ink-400"
-                  }
+                  }`}
                 >
-                  {item.status === "erro" ? item.mensagem : item.status}
+                  {item.status === "enviando" && (
+                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  )}
+                  {item.status === "concluido" && "✓ "}
+                  {item.status === "erro" ? item.mensagem : item.status !== "concluido" && item.status}
                 </span>
               </li>
             ))}

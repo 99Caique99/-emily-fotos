@@ -30,20 +30,31 @@ export default async function MinhasGaleriasPage() {
         <EmptyState titulo="Nenhuma galeria disponível ainda" descricao="Assim que sua fotógrafa liberar as fotos, elas aparecem aqui." />
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {galerias.map((galeria) => {
+          {galerias.map((galeria, index) => {
             const expirada = estaExpirada(galeria.expira_em);
             return (
               <Link
                 key={galeria.id}
                 href={expirada ? "#" : `/minhas-galerias/${galeria.id}`}
-                className={`card group overflow-hidden p-6 transition-shadow ${expirada ? "pointer-events-none opacity-60" : "hover:shadow-md"}`}
+                className={`card group relative animate-fade-in-up overflow-hidden p-6 transition-all duration-300 ease-out ${
+                  expirada ? "pointer-events-none opacity-60" : "hover:-translate-y-1 hover:shadow-lift"
+                }`}
+                style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
               >
+                <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-accent-400 to-accent-200 transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-display text-2xl text-ink-900">{galeria.titulo}</h2>
                   {expirada && <Badge tom="perigo">Expirada</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-ink-500">{formatarData(galeria.data_evento)}</p>
-                <p className="mt-4 text-xs uppercase tracking-wider text-ink-400">{contagemPorGaleria.get(galeria.id) ?? 0} fotos</p>
+                <div className="mt-4 flex items-center justify-between">
+                  <p className="text-xs uppercase tracking-wider text-ink-400">{contagemPorGaleria.get(galeria.id) ?? 0} fotos</p>
+                  {!expirada && (
+                    <span className="text-accent-500 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">
+                      →
+                    </span>
+                  )}
+                </div>
               </Link>
             );
           })}

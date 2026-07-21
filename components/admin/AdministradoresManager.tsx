@@ -53,7 +53,7 @@ export function AdministradoresManager({
         </div>
       </div>
 
-      <div className="card overflow-hidden">
+      <div className="card animate-fade-in-up overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-ink-50 text-xs uppercase tracking-wider text-ink-400">
@@ -65,8 +65,12 @@ export function AdministradoresManager({
               </tr>
             </thead>
             <tbody>
-              {adminsIniciais.map((admin) => (
-                <tr key={admin.id} className="border-t border-ink-100">
+              {adminsIniciais.map((admin, index) => (
+                <tr
+                  key={admin.id}
+                  className="animate-fade-in border-t border-ink-100 transition-colors hover:bg-accent-50/40"
+                  style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}
+                >
                   <td className="whitespace-nowrap px-5 py-3 font-medium text-ink-900">
                     {admin.nome} {admin.id === usuarioAtualId && <Badge tom="accent">você</Badge>}
                   </td>
@@ -74,7 +78,7 @@ export function AdministradoresManager({
                   <td className="whitespace-nowrap px-5 py-3 text-ink-500">{formatarData(admin.criado_em)}</td>
                   <td className="whitespace-nowrap px-5 py-3 text-right">
                     {admin.id !== usuarioAtualId && adminsIniciais.length > 1 && (
-                      <button className="text-red-600 hover:underline" onClick={() => remover(admin)}>
+                      <button className="text-red-600 transition-colors hover:text-red-700 hover:underline" onClick={() => remover(admin)}>
                         Remover
                       </button>
                     )}

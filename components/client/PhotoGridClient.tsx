@@ -78,7 +78,7 @@ export function PhotoGridClient({ fotos, downloadedIdsIniciais, galeriaTitulo }:
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink-100 bg-white/70 px-5 py-4 shadow-soft backdrop-blur">
         <p className="text-sm text-ink-500">
           {fotos.length} arquivo{fotos.length === 1 ? "" : "s"} · {baixados.size} já baixado{baixados.size === 1 ? "" : "s"}
         </p>
@@ -90,25 +90,47 @@ export function PhotoGridClient({ fotos, downloadedIdsIniciais, galeriaTitulo }:
       {progressoZip && <ProgressBar percentual={(progressoZip.atual / progressoZip.total) * 100} />}
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {grupos.map((grupo) => {
+        {grupos.map((grupo, index) => {
           const fotoPrincipal = grupo.jpg ?? grupo.raw!;
           const indiceNoLightbox = grupo.jpg ? fotosComPreview.findIndex((f) => f.id === grupo.jpg!.id) : -1;
+          const podeAmpliar = indiceNoLightbox >= 0;
 
           return (
-            <div key={grupo.base} className="card overflow-hidden">
+            <div
+              key={grupo.base}
+              className="card-interactive group animate-fade-in-up overflow-hidden"
+              style={{ animationDelay: `${Math.min(index, 10) * 50}ms` }}
+            >
               <div
-                className="relative aspect-square cursor-pointer bg-ink-100"
+                className={`relative aspect-square bg-ink-100 ${podeAmpliar ? "cursor-zoom-in" : ""}`}
                 onClick={() => {
-                  if (indiceNoLightbox >= 0) {
+                  if (podeAmpliar) {
                     setIndiceAtual(indiceNoLightbox);
                     setLightboxAberto(true);
                   }
                 }}
               >
                 {grupo.jpg && previews[grupo.jpg.id] ? (
-                  <Image src={previews[grupo.jpg.id]!} alt={fotoPrincipal.nome_arquivo} fill className="object-cover transition-transform duration-300 hover:scale-105" unoptimized />
+                  <>
+                    <Image
+                      src={previews[grupo.jpg.id]!}
+                      alt={fotoPrincipal.nome_arquivo}
+                      fill
+                      className="animate-fade-in object-cover transition-transform duration-500 group-hover:scale-105"
+                      unoptimized
+                    />
+                    {podeAmpliar && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-ink-950/0 opacity-0 transition-all duration-300 group-hover:bg-ink-950/10 group-hover:opacity-100">
+                        <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-medium text-ink-800 shadow-soft">
+                          Ampliar
+                        </span>
+                      </div>
+                    )}
+                  </>
+                ) : grupo.raw ? (
+                  <div className="flex h-full w-full items-center justify-center text-xs font-medium tracking-wider text-ink-400">RAW</div>
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-xs text-ink-400">{grupo.raw ? "RAW" : "…"}</div>
+                  <div className="skeleton h-full w-full" />
                 )}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 p-3">

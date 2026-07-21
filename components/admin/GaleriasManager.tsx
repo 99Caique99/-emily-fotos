@@ -42,10 +42,15 @@ export function GaleriasManager({ galeriasIniciais, clientes }: { galeriasInicia
         <EmptyState titulo="Nenhuma galeria criada" descricao="Crie a primeira galeria e vincule aos clientes." />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {galeriasIniciais.map((galeria) => {
+          {galeriasIniciais.map((galeria, index) => {
             const expirada = estaExpirada(galeria.expira_em);
             return (
-              <div key={galeria.id} className="card flex flex-col gap-3 p-5">
+              <div
+                key={galeria.id}
+                className="card-interactive group flex animate-fade-in-up flex-col gap-3 overflow-hidden p-5"
+                style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
+              >
+                <div className="-mx-5 -mt-5 mb-1 h-1 bg-gradient-to-r from-accent-400 via-accent-300 to-transparent opacity-70 transition-opacity group-hover:opacity-100" />
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-display text-xl text-ink-900">{galeria.titulo}</h3>
                   {expirada && <Badge tom="perigo">Expirada</Badge>}
@@ -56,7 +61,7 @@ export function GaleriasManager({ galeriasIniciais, clientes }: { galeriasInicia
                   <Link href={`/admin/galerias/${galeria.id}`} className="btn-outline text-xs">
                     Gerenciar fotos
                   </Link>
-                  <button className="text-xs text-red-600 hover:underline" onClick={() => remover(galeria)}>
+                  <button className="text-xs text-red-600 transition-colors hover:underline" onClick={() => remover(galeria)}>
                     Excluir
                   </button>
                 </div>

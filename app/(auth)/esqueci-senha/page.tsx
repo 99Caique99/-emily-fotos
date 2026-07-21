@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { AuthBackground } from "@/components/auth/AuthBackground";
 
 export default function EsqueciSenhaPage() {
   const [email, setEmail] = useState("");
@@ -39,7 +40,8 @@ export default function EsqueciSenhaPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink-50 px-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+      <AuthBackground />
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -47,11 +49,17 @@ export default function EsqueciSenhaPage() {
         className="w-full max-w-sm"
       >
         <div className="mb-10 text-center">
-          <BrandLogo tamanho="lg" />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <BrandLogo tamanho="lg" />
+          </motion.div>
           <p className="mt-2 text-sm text-ink-500">Recuperar acesso à sua conta</p>
         </div>
 
-        <div className="card space-y-5 p-6 sm:p-8">
+        <div className="card space-y-5 p-6 shadow-lift sm:p-8">
           {enviado ? (
             <p className="text-sm text-ink-600">
               Se <strong>{email}</strong> tiver uma conta cadastrada, enviamos um link para redefinir a senha. Confira também a caixa de

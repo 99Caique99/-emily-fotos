@@ -34,14 +34,24 @@ export function PhotoGridAdmin({ fotos }: { fotos: Photo[] }) {
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-      {fotos.map((foto) => (
-        <div key={foto.id} className="group relative aspect-square overflow-hidden rounded-xl bg-ink-100">
+      {fotos.map((foto, index) => (
+        <div
+          key={foto.id}
+          className="group relative aspect-square animate-scale-in overflow-hidden rounded-xl bg-ink-100 shadow-soft transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-lift"
+          style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
+        >
           {previews[foto.id] ? (
-            <Image src={previews[foto.id]!} alt={foto.nome_arquivo} fill className="object-cover" unoptimized />
+            <Image
+              src={previews[foto.id]!}
+              alt={foto.nome_arquivo}
+              fill
+              className="animate-fade-in object-cover transition-transform duration-500 group-hover:scale-105"
+              unoptimized
+            />
+          ) : foto.tipo === "raw" ? (
+            <div className="flex h-full w-full items-center justify-center text-xs font-medium tracking-wider text-ink-400">RAW</div>
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-xs text-ink-400">
-              {foto.tipo === "raw" ? "RAW" : "…"}
-            </div>
+            <div className="skeleton h-full w-full" />
           )}
 
           <div className="absolute left-2 top-2">
@@ -50,7 +60,7 @@ export function PhotoGridAdmin({ fotos }: { fotos: Photo[] }) {
 
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-gradient-to-t from-black/70 to-transparent p-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
             <span className="truncate text-xs text-white">{formatarBytes(foto.tamanho_bytes)}</span>
-            <button className="text-xs text-white underline" onClick={() => remover(foto)}>
+            <button className="text-xs text-white underline transition-colors hover:text-red-300" onClick={() => remover(foto)}>
               Remover
             </button>
           </div>

@@ -54,7 +54,7 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
       {clientesIniciais.length === 0 ? (
         <EmptyState titulo="Nenhum cliente cadastrado" descricao="Cadastre o primeiro cliente para vincular a uma galeria." />
       ) : (
-        <div className="card overflow-hidden">
+        <div className="card animate-fade-in-up overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-ink-50 text-xs uppercase tracking-wider text-ink-400">
@@ -67,18 +67,22 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
                 </tr>
               </thead>
               <tbody>
-                {clientesIniciais.map((cliente) => (
-                  <tr key={cliente.id} className="border-t border-ink-100">
+                {clientesIniciais.map((cliente, index) => (
+                  <tr
+                    key={cliente.id}
+                    className="animate-fade-in border-t border-ink-100 transition-colors hover:bg-accent-50/40"
+                    style={{ animationDelay: `${Math.min(index, 12) * 30}ms` }}
+                  >
                     <td className="whitespace-nowrap px-5 py-3 font-medium text-ink-900">{cliente.nome}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink-600">{cliente.email}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink-600">{cliente.evento ?? "—"}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-ink-500">{formatarData(cliente.criado_em)}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-right">
                       <div className="flex justify-end gap-3">
-                        <button className="text-accent-600 hover:underline" onClick={() => abrirEdicao(cliente)}>
+                        <button className="text-accent-600 transition-colors hover:text-accent-700 hover:underline" onClick={() => abrirEdicao(cliente)}>
                           Editar
                         </button>
-                        <button className="text-red-600 hover:underline" onClick={() => remover(cliente)}>
+                        <button className="text-red-600 transition-colors hover:text-red-700 hover:underline" onClick={() => remover(cliente)}>
                           Remover
                         </button>
                       </div>

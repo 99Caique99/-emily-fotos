@@ -7,8 +7,8 @@ export function StorageUsageWarning({ storage }: { storage: UsoDeStorage }) {
   const tom = storage.alerta === "critico" ? "perigo" : storage.alerta === "atencao" ? "alerta" : "accent";
 
   return (
-    <div className="card p-6">
-      <div className="flex items-center justify-between">
+    <div className="card animate-fade-in-up p-6" style={{ animationDelay: "280ms" }}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-wider text-ink-400">Espaço usado</p>
         <p className="text-sm text-ink-600">
           {formatarBytes(storage.usadoBytes)} de {formatarBytes(storage.limiteBytes)}

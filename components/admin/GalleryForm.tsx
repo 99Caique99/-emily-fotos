@@ -64,7 +64,7 @@ export function GalleryForm({ clientes, galeriaExistente, clientesVinculadosIds 
 
   return (
     <form onSubmit={handleSubmit} className="max-h-[70vh] space-y-4 overflow-y-auto pr-1">
-      <Input label="Título" placeholder="Ex: Casamento João e Maria - 12/2026" required value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+      <Input label="Título" placeholder="Ex: Ensaio de retratos - Dezembro/2026" required value={titulo} onChange={(e) => setTitulo(e.target.value)} />
       <Input label="Descrição" value={descricao ?? ""} onChange={(e) => setDescricao(e.target.value)} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Input label="Data do evento" type="date" value={dataEvento ?? ""} onChange={(e) => setDataEvento(e.target.value)} />
