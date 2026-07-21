@@ -77,6 +77,25 @@ export async function atualizarCliente(id: string, input: Partial<ClientInput>) 
   return data;
 }
 
+/**
+ * Gera uma nova senha provisória pro cliente — usado quando a fotógrafa
+ * perdeu/fechou o popup com a senha original e precisa mandar credenciais
+ * novas, sem precisar apagar e recriar o cadastro do cliente.
+ */
+export async function redefinirSenhaCliente(id: string): Promise<string> {
+  const admin = createSupabaseAdminClient();
+
+  const { data: cliente, error: clienteError } = await admin.from("clients").select("profile_id").eq("id", id).single();
+  if (clienteError) throw new Error(clienteError.message);
+  if (!cliente.profile_id) throw new Error("Este cliente ainda não tem login criado.");
+
+  const senhaProvisoria = crypto.randomUUID().slice(0, 12);
+  const { error } = await admin.auth.admin.updateUserById(cliente.profile_id, { password: senhaProvisoria });
+  if (error) throw new Error(error.message);
+
+  return senhaProvisoria;
+}
+
 export async function removerCliente(id: string) {
   const admin = createSupabaseAdminClient();
 

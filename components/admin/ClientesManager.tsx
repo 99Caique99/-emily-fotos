@@ -14,6 +14,7 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
   const [modalAberto, setModalAberto] = useState(false);
   const [clienteEmEdicao, setClienteEmEdicao] = useState<Client | undefined>(undefined);
   const [senhaGerada, setSenhaGerada] = useState<{ email: string; senha: string } | null>(null);
+  const [copiado, setCopiado] = useState(false);
 
   function abrirCriacao() {
     setClienteEmEdicao(undefined);
@@ -28,6 +29,7 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
   function onSalvo(info?: { email: string; senhaProvisoria?: string }) {
     setModalAberto(false);
     if (info?.senhaProvisoria) {
+      setCopiado(false);
       setSenhaGerada({ email: info.email, senha: info.senhaProvisoria });
     }
     router.refresh();
@@ -37,6 +39,25 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
     if (!confirm(`Remover o cliente "${cliente.nome}"? Isso também apaga o login dele.`)) return;
     await fetch(`/api/clients/${cliente.id}`, { method: "DELETE" });
     router.refresh();
+  }
+
+  async function reenviarCredenciais(cliente: Client) {
+    if (!confirm(`Gerar uma nova senha provisória para "${cliente.nome}"? A senha antiga deixa de funcionar.`)) return;
+    const resposta = await fetch(`/api/clients/${cliente.id}/reset-password`, { method: "POST" });
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+      alert(dados.erro ?? "Falha ao gerar nova senha.");
+      return;
+    }
+    setCopiado(false);
+    setSenhaGerada({ email: cliente.email, senha: dados.senhaProvisoria });
+  }
+
+  async function copiarCredenciais() {
+    if (!senhaGerada) return;
+    const texto = `Acesse suas fotos em: ${window.location.origin}/login\nE-mail: ${senhaGerada.email}\nSenha: ${senhaGerada.senha}`;
+    await navigator.clipboard.writeText(texto);
+    setCopiado(true);
   }
 
   return (
@@ -79,6 +100,12 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
                     <td className="whitespace-nowrap px-5 py-3 text-ink-500">{formatarData(cliente.criado_em)}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-right">
                       <div className="flex justify-end gap-3">
+                        <button
+                          className="text-ink-600 transition-colors hover:text-ink-800 hover:underline"
+                          onClick={() => reenviarCredenciais(cliente)}
+                        >
+                          Reenviar credenciais
+                        </button>
                         <button className="text-accent-600 transition-colors hover:text-accent-700 hover:underline" onClick={() => abrirEdicao(cliente)}>
                           Editar
                         </button>
@@ -99,12 +126,18 @@ export function ClientesManager({ clientesIniciais }: { clientesIniciais: Client
         <ClientForm clienteExistente={clienteEmEdicao} onSalvo={onSalvo} onCancelar={() => setModalAberto(false)} />
       </Modal>
 
-      <Modal aberto={!!senhaGerada} onFechar={() => setSenhaGerada(null)} titulo="Cliente criado">
+      <Modal aberto={!!senhaGerada} onFechar={() => setSenhaGerada(null)} titulo="Credenciais de acesso">
         <p className="text-sm text-ink-600">
           Envie estas credenciais provisórias para <strong>{senhaGerada?.email}</strong> — recomende trocar a senha no primeiro acesso.
         </p>
-        <p className="mt-3 rounded-lg bg-ink-50 px-4 py-2 font-mono text-sm">{senhaGerada?.senha}</p>
-        <div className="mt-4 flex justify-end">
+        <div className="mt-3 space-y-1 rounded-lg bg-ink-50 px-4 py-3 font-mono text-sm">
+          <p className="break-all text-ink-500">E-mail: {senhaGerada?.email}</p>
+          <p className="break-all text-ink-900">Senha: {senhaGerada?.senha}</p>
+        </div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2">
+          <Button variante="outline" onClick={copiarCredenciais}>
+            {copiado ? "Copiado ✓" : "Copiar tudo"}
+          </Button>
           <Button variante="primary" onClick={() => setSenhaGerada(null)}>
             Entendi
           </Button>
