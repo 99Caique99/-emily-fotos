@@ -20,19 +20,25 @@ export default function RedefinirSenhaPage() {
   const [carregando, setCarregando] = useState(false);
 
   useEffect(() => {
-    const supabase = createSupabaseBrowserClient();
+    let cancelado = false;
+    let cancelarInscricao: (() => void) | undefined;
 
-    // O link do e-mail traz um token na URL que o supabase-js troca por uma
-    // sessão de recuperação automaticamente ao carregar a página — por isso
-    // escutamos o evento em vez de tentar ler o token nós mesmos.
-    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
-        setEstadoLink("valido");
-      }
-    });
+    createSupabaseBrowserClient().then((supabase) => {
+      if (cancelado) return;
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setEstadoLink((atual) => (atual === "verificando" ? "valido" : atual));
+      // O link do e-mail traz um token na URL que o supabase-js troca por uma
+      // sessão de recuperação automaticamente ao carregar a página — por isso
+      // escutamos o evento em vez de tentar ler o token nós mesmos.
+      const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+        if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
+          setEstadoLink("valido");
+        }
+      });
+      cancelarInscricao = () => subscription.subscription.unsubscribe();
+
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session) setEstadoLink((atual) => (atual === "verificando" ? "valido" : atual));
+      });
     });
 
     const timeoutId = setTimeout(() => {
@@ -40,7 +46,8 @@ export default function RedefinirSenhaPage() {
     }, 3000);
 
     return () => {
-      subscription.subscription.unsubscribe();
+      cancelado = true;
+      cancelarInscricao?.();
       clearTimeout(timeoutId);
     };
   }, []);
@@ -60,7 +67,7 @@ export default function RedefinirSenhaPage() {
 
     setCarregando(true);
     try {
-      const supabase = createSupabaseBrowserClient();
+      const supabase = await createSupabaseBrowserClient();
       const { error } = await supabase.auth.updateUser({ password: senha });
 
       if (error) {

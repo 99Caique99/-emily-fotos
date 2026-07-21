@@ -32,7 +32,7 @@ export function UploadDropzone({ galleryId }: { galleryId: string }) {
       setEnviando(true);
       setItens(arquivos.map((a) => ({ nome: a.name, status: "pendente" })));
 
-      const supabase = createSupabaseBrowserClient();
+      const supabase = await createSupabaseBrowserClient();
 
       for (let i = 0; i < arquivos.length; i++) {
         const arquivo = arquivos[i]!;
