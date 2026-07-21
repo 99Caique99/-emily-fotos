@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { resolverSupabaseUrl } from "@/lib/supabase/env";
 
 /**
  * Client com a service_role key — ignora RLS por completo.
@@ -8,18 +9,13 @@ import { createClient } from "@supabase/supabase-js";
  * importar isto em um componente de cliente ("use client") nem expor a
  * chave para o navegador — por isso ela usa uma env var SEM o prefixo
  * NEXT_PUBLIC_.
- *
- * Sem generic de Database aqui de propósito — ver o comentário em
- * lib/types/database.types.ts.
  */
 export function createSupabaseAdminClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = resolverSupabaseUrl();
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!url || !serviceRoleKey) {
-    throw new Error(
-      "SUPABASE_SERVICE_ROLE_KEY ou NEXT_PUBLIC_SUPABASE_URL não configurados no ambiente."
-    );
+  if (!serviceRoleKey) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY não configurada no ambiente.");
   }
 
   return createClient(url, serviceRoleKey, {

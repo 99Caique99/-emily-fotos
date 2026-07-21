@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { resolverSupabaseUrl, resolverSupabaseAnonKey } from "@/lib/supabase/env";
 
 /**
  * Client Supabase para uso em Server Components, Server Actions e Route
@@ -14,8 +15,8 @@ export async function createSupabaseServerClient() {
   const cookieStore = await cookies();
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    resolverSupabaseUrl(),
+    resolverSupabaseAnonKey(),
     {
       cookies: {
         get(name: string) {

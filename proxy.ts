@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { resolverSupabaseUrl, resolverSupabaseAnonKey } from "@/lib/supabase/env";
 
 /**
  * Roda em toda requisição de página: renova o cookie de sessão do Supabase
@@ -11,8 +12,8 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: request.headers } });
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    resolverSupabaseUrl(),
+    resolverSupabaseAnonKey(),
     {
       cookies: {
         get(name: string) {
